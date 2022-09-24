@@ -108,3 +108,11 @@ On a Mac M2:
 
 The full results, including standard deviations are in [this gist](https://gist.github.com/mdouze/c2074f69228173175901a91300586cf1) 
 
+Observations: 
+
+- the measurements are a bit noisy for the N=1M range. 
+
+- templates have an edge only on small workloads (M small) and this edge vanishes when the number of loop iterations increases (N high), 
+
+- in fact, the number of loop iterations has more impact than the "weight" of the loop body, presumably because the CPU has some sophisticated optimization that kicks in only beyond 1M iterations.
+
