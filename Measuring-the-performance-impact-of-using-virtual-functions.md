@@ -116,3 +116,4 @@ Observations:
 
 - in fact, the number of loop iterations has more impact than the "weight" of the loop body, presumably because the CPU has some sophisticated optimization that kicks in only beyond 1M iterations.
 
+Same for a Xeon E5-2698 v4: [this gist](https://gist.github.com/ba732bec0b7806ba064af37b46eec90a)
