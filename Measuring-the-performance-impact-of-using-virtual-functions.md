@@ -116,4 +116,14 @@ Observations:
 
 - in fact, the number of loop iterations has more impact than the "weight" of the loop body, presumably because the CPU has some sophisticated optimization that kicks in only beyond 1M iterations.
 
-Same for a Xeon E5-2698 v4: [this gist](https://gist.github.com/ba732bec0b7806ba064af37b46eec90a)
+Same for a Xeon E5-2698 v4, gcc 9.3.0: [this gist](https://gist.github.com/ba732bec0b7806ba064af37b46eec90a)
+
+| N    | M=1  | M=4  | M=16  | M=64  | M=256 |
+|------|------|------|-------|-------|-------| 
+| 1M   | -16.35 % | -6.36 % | -3.30 % | -6.44 % | +0.86 % | 
+| 5M   | -18.35 % | -3.42 % | -2.67 % | -3.82 % | +0.81 % | 
+| 10M  | -17.79 % | -6.66 % | -0.41 % | -9.82 % | -0.39 % | 
+
+This looks less continuous. The small workload case (M=1) is significantly more expensive than other options, however increasing the number of iterations does not have a strong impact. 
+
+
