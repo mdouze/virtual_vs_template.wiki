@@ -124,6 +124,8 @@ Same for a Xeon E5-2698 v4, gcc 9.3.0: [this gist](https://gist.github.com/ba732
 | 5M   | -18.35 % | -3.42 % | -2.67 % | -3.82 % | +0.81 % | 
 | 10M  | -17.79 % | -6.66 % | -0.41 % | -9.82 % | -0.39 % | 
 
-This looks less continuous. The small workload case (M=1) is significantly more expensive than other options, however increasing the number of iterations does not have a strong impact. 
+This is less monotonous. The small workload case (M=1) is significantly more expensive than other options, however increasing the number of iterations does not have a strong impact. 
+
+
 
 
