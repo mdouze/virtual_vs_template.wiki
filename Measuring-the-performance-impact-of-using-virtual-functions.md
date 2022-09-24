@@ -126,6 +126,10 @@ Same for a Xeon E5-2698 v4, gcc 9.3.0: [this gist](https://gist.github.com/ba732
 
 This is less monotonous. The small workload case (M=1) is significantly more expensive than other options, however increasing the number of iterations does not have a strong impact. 
 
+## Conclusions 
 
+For small workloads, the performance impact of virtual function calls is indeed significant. However, these experiments are with a very light workload compared with inner loops that depend on memory reads at possibly random addresses. 
+
+For the M2, the gap decreases when the number of loop cycles increases.  
 
 
