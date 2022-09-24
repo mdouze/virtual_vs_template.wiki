@@ -1,13 +1,102 @@
-# Measuring the performance impact of using virtual functions
-
 There are two ways of providing callbacks: 
 
-- virtual functions, where a parent class defines the function signature and sub-classes implement the virtual function. The advantage is that the code separation is clean, as the two parts of code can be compiled separately.
+- *virtual functions*:  where a parent class defines the function signature and sub-classes implement the virtual function. The advantage is that the code separation is clean, as the two parts of code can be compiled separately.
 
-- template classes. The callback is left as a template argument and the compiler knows at compile time what is used. The advantage is that the compiler can optimize the callback and inline it. The disadvantage is that it is clumsy to write, slow to compile and that there is no code separation. 
+- *template classes*: the callback is left as a template argument and the compiler knows at compile time what is used. The advantage is that the compiler can optimize the callback and inline it. The disadvantage is that it is clumsy to write, slow to compile and that there is no code separation. 
 
 Since the virtual function based approach is so much more easier to manage code-wise, it is worthwhile to figure out when the runtime impact of vitrual functions in manageable. 
 
 ## Test setup 
 
-A typical 
+We assume the callback is called in a tight performance-critical loop (otherwise it's not worth considering the template solution anyway).
+
+### Main loop 
+
+The example we use here is:
+
+```c++
+
+int process(TV* tv) {
+   int accu = 0;
+   for (int i = 0; i < N; i++) {    // N large enough to get meaningful timings
+      // loop workload 
+      for (int j = 0; j < M; j++) { // M known at compile time
+          accu += i ^ j;  // some arbitrary operation, not trivial to optimize out
+      }
+      // callback 
+      accu = tv->f(accu);
+   }
+   return accu;
+}
+```
+
+The rationale for this is that loop workload is really very cheap: it does not contain memory accesses and the arithmetic operations are 1-cycle (and will be vectorized if the hardware and compiler support it). `M` is used to tune the cost of the workload. 
+
+The callback is written as a class method, which is generic enough for our purpose. 
+
+### Callback  
+
+The callback is quite similar to the main loop. 
+```c++
+  int f(int accu2) {
+      for (int i = 0; i < M2; i++) {
+         accu2 += accu2 | i;
+      }
+      return accu2;
+   }
+```
+`M2` is a compile-time parameter that is used to tune the cost of the callback.
+
+### Virtual function implementation
+
+The virtual function version is straightforward: 
+```c++
+
+struct TV {
+   virtual int f(int i) = 0;
+};
+
+struct TVI: TV {
+   int f(int i) override;
+};
+
+
+   // how to call 
+   TVI tvi; 
+   int cs = process(&tvi); 
+
+```
+
+### Template implementation
+
+For templates there is no notion of abstract function, everything is resolved at compile time: 
+
+```c++
+struct TVt {   
+   int f(int accu2) {
+...
+   } 
+};
+
+
+template<class TV> 
+int process(TV * tv) {
+...
+}
+
+   // how to call (same as before)
+   TVt tvt; 
+   int cs = process(&tvt); 
+
+```
+
+## Results
+
+We fix `N=`1M and measure the wall-clock time of the two variants for several values of `M`. 
+We also fix `M2`=8, which is relatively small. 
+Experiments are repeated 6 times, ignoring the first run (considered as warmup). 
+
+
+
+
+
