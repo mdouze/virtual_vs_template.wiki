@@ -98,7 +98,7 @@ Experiments are repeated 6 times, ignoring the first run (considered as warmup).
 
 We report the time with templates compared to with virtual functions as a percentage, ie. a negative percentage means that the template version is faster by this percentage.
 
-On a Mac M2: 
+On a Mac M2 (clang version 13.1.6): 
 
 | N    | M=1  | M=4  | M=16  | M=64  | M=256 |
 |------|------|------|-------|-------|-------| 
