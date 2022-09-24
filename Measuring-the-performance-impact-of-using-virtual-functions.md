@@ -84,7 +84,7 @@ int process(TV * tv) {
 ...
 }
 
-   // how to call (syntactically same as before)
+   // how to call (syntactically same as virtual function...)
    TVt tvt; 
    int cs = process(&tvt); 
 
