@@ -84,7 +84,7 @@ int process(TV * tv) {
 ...
 }
 
-   // how to call (same as before)
+   // how to call (syntactically same as before)
    TVt tvt; 
    int cs = process(&tvt); 
 
@@ -92,11 +92,19 @@ int process(TV * tv) {
 
 ## Results
 
-We fix `N=`1M and measure the wall-clock time of the two variants for several values of `M`. 
-We also fix `M2`=8, which is relatively small. 
+Try several values of `N=`1M and measure the wall-clock time of the two variants for several values of `M`. 
+We also fix `M2`=8, which is relatively small, the assumption being that it is sufficient to tune `M` only. 
 Experiments are repeated 6 times, ignoring the first run (considered as warmup). 
 
+We report the time with templates compared to with virtual functions as a percentage, ie. a negative percentage means that the template version is faster by this percentage.
 
+On a Mac M2: 
 
+| N    | M=1  | M=4  | M=16  | M=64  | M=256 |
+|------|------|------|-------|-------|-------| 
+| 1M   | -9.82 % | -8.01 % | -5.52 % | -7.31 % | -1.82 % | 
+| 5M   | -1.69 % | -0.13 % | +0.10 % | +0.03 % | -0.08 % | 
+| 10M  | +0.18 % | +0.01 % | -0.01 % | +0.06 % | -0.07 % | 
 
+The full results, including standard deviations are in [this gist](https://gist.github.com/mdouze/c2074f69228173175901a91300586cf1) 
 
