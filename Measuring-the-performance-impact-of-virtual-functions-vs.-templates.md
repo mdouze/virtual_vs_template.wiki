@@ -200,7 +200,7 @@ For the Xeon, the template version is much faster, when M2 < 32.
 For M2 >= 32 there is a sudden performance drop, presumably because the LUT does not fit in cache anymore. 
 
 There is a gcc options, `-flto` that enables link-time optimization. In that case it should be possible to optimize between the two compile units. 
-Results (https://gist.github.com/mdouze/4c1741d3e04aeada5753fff1c90023c3)
+Results ([gist](https://gist.github.com/mdouze/4c1741d3e04aeada5753fff1c90023c3))
 
 | N    | M2=1  | M2=2  | M2=4  | M2=8  | M2=16  | M2=32  | M2=64  | M2=128  |
 |------|------|------|-------|-------|-------|------|------|-------|
