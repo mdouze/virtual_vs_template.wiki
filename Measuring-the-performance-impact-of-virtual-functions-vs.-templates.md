@@ -173,7 +173,21 @@ Note that there is no `M` value anymore.
 
 ### Results 
 
-| N    | M=1  | M=4  | M=16  | M=64  | M=256 |
-|------|------|------|-------|-------|-------| 
-|
- 
+On the M2 platform. 
+Full logs in [this gist](https://gist.github.com/mdouze/2fb62c239256deee203ecae3b7fee18f) 
+
+| N    | M=1  | M=2  | M=4  | M=8  | M=16  | M=32  | M=64  | M=128  |
+|------|------|------|-------|-------|-------|------|------|-------|
+| 1M   | -0.22 % | -0.37 % | -0.09 % | -40.34 % | -67.45 % | +61.93 % | +46.47 % | +0.27 % | 
+| 10M  | -0.03 % | +0.12 % | +0.11 % | -40.74 % | -67.84 % | +61.32 % | +41.81 % | +0.18 % | 
+
+Observations: 
+
+- the runtimes do not depend significantly on `N`
+
+- there is a huge difference depending on `M2`, which is not monotonous and not necessarily in favor of the template version... 
+
+So this is quite hard to interpret. 
+
+
+
