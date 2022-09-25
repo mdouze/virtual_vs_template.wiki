@@ -1,0 +1,138 @@
+
+
+
+There are two ways of providing callbacks: 
+
+- *virtual functions*:  where a parent class defines the function signature and sub-classes implement the virtual function. The advantage is that the code separation is clean, as the two parts of code can be compiled separately.
+
+- *template classes*: the callback is left as a template argument and the compiler knows at compile time what is used. The advantage is that the compiler can optimize the callback and inline it. The disadvantage is that it is clumsy to write, slow to compile and that there is no code separation. 
+
+Since the virtual function based approach is so much more easier to manage code-wise, it is worthwhile to figure out when the runtime impact of vitrual functions in manageable. 
+
+## Test setup 
+
+We assume the callback is called in a tight performance-critical loop (otherwise it's not worth considering the template solution anyway).
+
+### Main loop 
+
+The example we use here is:
+
+```c++
+
+int process(TV* tv) {
+   int accu = 0;
+   for (int i = 0; i < N; i++) {    // N large enough to get meaningful timings
+      // loop workload 
+      for (int j = 0; j < M; j++) { // M known at compile time
+          accu += i ^ j;  // some arbitrary operation, not trivial to optimize out
+      }
+      // callback 
+      accu = tv->f(accu);
+   }
+   return accu;
+}
+```
+
+The rationale for this is that loop workload is really very cheap: it does not contain memory accesses and the arithmetic operations are 1-cycle (and will be vectorized if the hardware and compiler support it). `M` is used to tune the cost of the workload. 
+
+The callback is written as a class method, which is generic enough for our purpose. 
+
+### Callback  
+
+The callback is quite similar to the main loop. 
+```c++
+  int f(int accu2) {
+      for (int i = 0; i < M2; i++) {
+         accu2 += accu2 | i;
+      }
+      return accu2;
+   }
+```
+`M2` is a compile-time parameter that is used to tune the cost of the callback.
+
+### Virtual function implementation
+
+The virtual function version is straightforward: 
+```c++
+
+struct TV {
+   virtual int f(int i) = 0;
+};
+
+struct TVI: TV {
+   int f(int i) override;
+};
+
+
+   // how to call 
+   TVI tvi; 
+   int cs = process(&tvi); 
+
+```
+
+### Template implementation
+
+For templates there is no notion of abstract function, everything is resolved at compile time: 
+
+```c++
+struct TVt {   
+   int f(int accu2) {
+...
+   } 
+};
+
+
+template<class TV> 
+int process(TV * tv) {
+...
+}
+
+   // how to call (syntactically same as virtual function...)
+   TVt tvt; 
+   int cs = process(&tvt); 
+
+```
+
+## Results
+
+Try several values of `N=`1M and measure the wall-clock time of the two variants for several values of `M`. 
+We also fix `M2`=8, which is relatively small, the assumption being that it is sufficient to tune `M` only. 
+Experiments are repeated 6 times, ignoring the first run (considered as warmup). 
+
+We report the time with templates compared to with virtual functions as a percentage, ie. a negative percentage means that the template version is faster by this percentage.
+
+On a Mac M2 (clang version 13.1.6): 
+
+| N    | M=1  | M=4  | M=16  | M=64  | M=256 |
+|------|------|------|-------|-------|-------| 
+| 1M   | -9.82 % | -8.01 % | -5.52 % | -7.31 % | -1.82 % | 
+| 5M   | -1.69 % | -0.13 % | +0.10 % | +0.03 % | -0.08 % | 
+| 10M  | +0.18 % | +0.01 % | -0.01 % | +0.06 % | -0.07 % | 
+
+The full results, including standard deviations are in [this gist](https://gist.github.com/mdouze/c2074f69228173175901a91300586cf1) 
+
+Observations: 
+
+- the measurements are a bit noisy for the N=1M range. 
+
+- templates have an edge only on small workloads (M small) and this edge vanishes when the number of loop iterations increases (N high), 
+
+- in fact, the number of loop iterations has more impact than the "weight" of the loop body, presumably because the CPU has some sophisticated optimization that kicks in only beyond 1M iterations.
+
+Same for a Xeon E5-2698 v4, gcc 9.3.0: [this gist](https://gist.github.com/ba732bec0b7806ba064af37b46eec90a)
+
+| N    | M=1  | M=4  | M=16  | M=64  | M=256 |
+|------|------|------|-------|-------|-------| 
+| 1M   | -16.35 % | -6.36 % | -3.30 % | -6.44 % | +0.86 % | 
+| 5M   | -18.35 % | -3.42 % | -2.67 % | -3.82 % | +0.81 % | 
+| 10M  | -17.79 % | -6.66 % | -0.41 % | -9.82 % | -0.39 % | 
+
+This is less monotonous. The small workload case (M=1) is significantly more expensive than other options, however increasing the number of iterations does not have a strong impact. 
+
+## Conclusions 
+
+For small workloads, the performance impact of virtual function calls is indeed significant. However, these experiments are with a very light workload compared with inner loops that depend on memory reads at possibly random addresses. 
+
+For the M2, the gap decreases when the number of loop cycles increases.  
+
+
