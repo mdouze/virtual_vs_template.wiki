@@ -176,7 +176,7 @@ Note that there is no `M` value anymore.
 On the M2 platform. 
 Full logs in [this gist](https://gist.github.com/mdouze/061af9b38450d86d3609ea8e1d078812) 
 
-| N    | M=1  | M=2  | M=4  | M=8  | M=16  | M=32  | M=64  | M=128  |
+| N    | M2=1  | M2=2  | M2=4  | M2=8  | M2=16  | M2=32  | M2=64  | M2=128  |
 |------|------|------|-------|-------|-------|------|------|-------|
 | 1M   | -5.17 % | -7.08 % | -3.32 % | -41.83 % | -67.69 % | -1.53 % | -0.04 % | -0.93 % |
 | 10M  | -1.04 % | -0.17 % | -0.72 % | -41.18 % | -68.31 % | -1.21 % | -0.79 % | -0.95 % | 
@@ -189,12 +189,23 @@ Observations:
 
 So this is quite hard to interpret. 
 
-On the Xeon platform 
+On the Xeon platform ([gist](https://gist.github.com/mdouze/702cca5cfb44dd6e2a1e3795b5d010e3)) 
 
-| N    | M=1  | M=2  | M=4  | M=8  | M=16  | M=32  | M=64  | M=128  |
+| N    | M2=1  | M2=2  | M2=4  | M2=8  | M2=16  | M2=32  | M2=64  | M2=128  |
 |------|------|------|-------|-------|-------|------|------|-------|
 | 1M   | -57.09 % | -54.09 % | -58.57 % | -72.86 % | -85.09 % | -7.12 % | +0.14 % | -0.27 % | 
 | 10M  | -59.29 % | -59.39 % | -61.38 % | -72.92 % | -86.11 % | -6.83 % | +1.45 % | -0.48 % | 
 
-For the Xeon, the template version is much faster, 
+For the Xeon, the template version is much faster, when M2 < 32. 
+For M2 >= 32 there is a sudden performance drop, presumably because the LUT does not fit in cache anymore. 
+
+There is a gcc options, `-flto` that enables link-time optimization. In that case it should be possible to optimize between the two compile units. 
+Results (https://gist.github.com/mdouze/4c1741d3e04aeada5753fff1c90023c3)
+
+| N    | M2=1  | M2=2  | M2=4  | M2=8  | M2=16  | M2=32  | M2=64  | M2=128  |
+|------|------|------|-------|-------|-------|------|------|-------|
+| 1M   | +2.87 % | +1.77 % | -7.25 % | -0.95 % | +6.69 % | +13.74 % | -0.92 % | +0.06 % | 
+| 10M  | +10.49 % | +0.45 % | -8.17 % | -7.76 % | +0.02 % | +13.42 % | -0.21 % | -0.13 % | 
+
+Here it is obvious that the problem is largely fixed by the link-time optimization.
 
