@@ -135,4 +135,45 @@ For small workloads, the performance impact of virtual function calls is indeed 
 
 For the M2, the gap decreases when the number of loop cycles increases.  
 
+## Test setup with look-up tables 
 
+To make a more realistic workload, we use a callback function that computes product quantizer distances.
+In that case, the callback accesses `M2` bytes of contiguous memory and does `M2` look-ups at random locations in a memory block that is presumably in cache. 
+
+This writes as 
+
+```c++ 
+float TVI::f(const uint8_t *codes) {
+  const float *luti = lut.data();
+  float accu = 0; 
+  for(int i = 0; i < M2; i++) {
+    accu += luti[codes[i]];
+    luti += 256;
+  }
+  return accu; 
+}
+```
+
+This operation is strongly memory bound on normal CPUs. 
+The calling loop just measures the max of the results over a contiguous set of random codes. 
+
+```c++ 
+float process_template(TV* tv, const uint8_t *codes) {
+  float themax = 0;
+  for (int i = 0; i < N; i++) {
+    float v = tv->f(codes);
+    if (v > themax) {
+      themax = v;
+    }     
+  }
+  return themax;
+}
+```
+Note that there is no `M` value anymore. 
+
+### Results 
+
+| N    | M=1  | M=4  | M=16  | M=64  | M=256 |
+|------|------|------|-------|-------|-------| 
+|
+ 
